@@ -98,21 +98,35 @@ sheet.addEventListener('click',e=>{
  const b=e.target.closest('.o');if(!b||!b.dataset.v)return;const g=b.parentElement,on=b.classList.contains('sel');g.querySelectorAll('.o').forEach(x=>x.classList.remove('sel'));if(!on)b.classList.add('sel');update()});
 let curRow=null;const chooseModal=$('#chooseModal'),inCamera=$('#inCamera'),inGallery=$('#inGallery');
 const hideChoose=()=>{chooseModal.hidden=true};
-sheet.addEventListener('click',e=>{const c=e.target.closest('[data-cam]');if(!c)return;const row=c.closest('.row');if(!row)return;curRow=row.dataset.r;chooseModal.hidden=false});
+sheet.addEventListener('click',e=>{const c=e.target.closest('[data-cam]');if(!c)return;const row=c.closest('.row');if(!row)return;curRow=row.dataset.r;saveScroll();chooseModal.hidden=false});
 $('#chooseCamera').addEventListener('click',()=>setTimeout(hideChoose,400));
 $('#chooseGallery').addEventListener('click',()=>setTimeout(hideChoose,400));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!chooseModal.hidden){hideChoose();curRow=null}});
 $('#chooseCancel').addEventListener('click',()=>{hideChoose();curRow=null});
 chooseModal.addEventListener('click',e=>{if(e.target===chooseModal){hideChoose();curRow=null}});
-async function takeFiles(f){const r=curRow,files=[...f.files];f.value='';if(!r)return;
- for(const file of files){try{(P[r]=P[r]||[]).push(await shrink(file))}catch(err){alert('Could not read the photo.')}}
- drawThumbs(r);savePhotos()}
+/* keep the page where it was (browsers often reload/scroll-reset after the camera closes) */
+const KS='cjm-pdi-v1-scroll';
+try{history.scrollRestoration='manual'}catch(e){}
+function saveScroll(){try{localStorage.setItem(KS,JSON.stringify({y:window.scrollY,t:Date.now()}))}catch(e){}}
+let _st;window.addEventListener('scroll',()=>{clearTimeout(_st);_st=setTimeout(saveScroll,120)},{passive:true});
+window.addEventListener('pagehide',saveScroll);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveScroll()});
+/* save a camera photo (full quality) to the phone so it also appears in the gallery / downloads */
+let _gn=0;
+function saveToGallery(file,r){try{const mk=(fields()[2]||{}).value||'Vehicle';const d=new Date(),p=x=>String(x).padStart(2,'0');
+ const ts=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'_'+(++_gn);
+ const name=('CJM PDI '+mk+' item '+r+' '+ts+'.jpg').replace(/[\\\/:*?"<>|]+/g,'-');
+ const a=document.createElement('a'),u=URL.createObjectURL(file);a.href=u;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();
+ setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000)}catch(e){console.warn('gallery save',e)}}
+async function takeFiles(f){const r=curRow,files=[...f.files],isCam=f===inCamera,y=window.scrollY;f.value='';if(!r)return;
+ for(const file of files){try{if(isCam)saveToGallery(file,r);(P[r]=P[r]||[]).push(await shrink(file))}catch(err){alert('Could not read the photo.')}}
+ drawThumbs(r);savePhotos();window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y));saveScroll()}
 inCamera.addEventListener('change',e=>takeFiles(e.target));
 inGallery.addEventListener('change',e=>takeFiles(e.target));
 sheet.addEventListener('input',update);
 try{const s=JSON.parse(localStorage.getItem(K));if(s){const f=fields(),b=btns();s.v.forEach((v,i)=>f[i]&&(f[i].value=v));s.b.forEach(i=>b[i]&&b[i].classList.add('sel'))}}catch(e){}
 try{const p=JSON.parse(localStorage.getItem(KP));if(p){P=p;Object.keys(P).forEach(drawThumbs)}}catch(e){}
 const di=sheet.querySelector('input[type=date]');if(!di.value)di.value=new Date().toISOString().slice(0,10);update();
+try{const sc=JSON.parse(localStorage.getItem(KS));if(sc&&Date.now()-sc.t<30*60*1000){const go=()=>window.scrollTo(0,sc.y);go();requestAnimationFrame(go);window.addEventListener('load',go)}}catch(e){}
 $('#rs').onclick=()=>{if(confirm('Clear all entries and photos?')){fields().forEach(e=>e.value='');btns().forEach(b=>b.classList.remove('sel'));Object.keys(P).forEach(r=>{delete P[r];drawThumbs(r)});savePhotos();di.value=new Date().toISOString().slice(0,10);update()}};
 /* ================= PDF: text-based (vector) report built with jsPDF ================= */
 const NAVY=[18,38,63],ACC=[232,89,12],MUT=[95,107,122],LN=[218,224,231],INK=[28,36,48],
@@ -241,7 +255,8 @@ async function buildPdf(){
  for(let i=1;i<=N;i++){doc.setPage(i);doc.addImage(WM,'PNG',(PW-ww)/2,(PH-wh)/2,ww,wh,'wm');
   doc.setDrawColor(...LN);doc.setLineWidth(.2);doc.line(L,PH-9,PW-L,PH-9);
   F('normal',7,MUT);doc.text('CJM Auto Care - 220-Point PDI Checklist',L,PH-5);doc.text('Page '+i+' of '+N,PW-L,PH-5,{align:'right'})}
- doc.save('CJM_PDI_'+String(hv[11]||hv[4]||'inspection').replace(/[^\w-]+/g,'_')+'.pdf');
+ const vName=String(hv[2]||'').replace(/[\\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim();
+ doc.save('CJM Auto Care PDI INSPECTION'+(vName?' '+vName:'')+'.pdf');
 }
 $('#dl').onclick=async()=>{const btn=$('#dl');btn.disabled=true;btn.textContent='Preparing PDF…';
  try{await buildPdf()}catch(e){console.error(e);alert('PDF could not be created: '+e.message)}
