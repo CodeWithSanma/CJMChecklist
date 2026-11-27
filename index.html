@@ -39,7 +39,17 @@ input,textarea{width:100%;font:inherit;border:1px solid #cdd4dc;border-radius:8p
 .cam{display:inline-flex;align-items:center;justify-content:center;width:40px;height:34px;border:1px solid #cdd4dc;border-radius:7px;background:#fff;color:var(--navy);cursor:pointer;flex:none;margin-left:2px}
 .cam:hover,.cam:active{background:#fff4e6;border-color:var(--acc);color:var(--acc)}
 .cam{padding:0;font:inherit}.cam svg{width:18px;height:18px}.cam input{display:none}
-.choose-modal[hidden]{display:none!important}.choose-modal{position:fixed;top:0;left:0;right:0;bottom:0;z-index:1000;background:#071629d9;display:grid;place-items:center;padding:16px}.choose-box{width:min(320px,100%);background:#fff;border-radius:14px;padding:16px;display:grid;gap:10px}.choose-box h3{margin:0;font-size:15px;color:var(--navy)}.choose-box .btn{padding:14px 16px;font-size:16px;text-align:center;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}.choose-box .btn.alt{background:var(--navy)}.choose-box .btn.cancel{background:#e9edf2;color:#344052}
+.choose-modal[hidden]{display:none!important}.choose-modal{position:fixed;top:0;left:0;right:0;bottom:0;z-index:1000;background:#071629d9;display:grid;place-items:center;padding:16px}.choose-box{width:min(320px,100%);background:#fff;border-radius:14px;padding:16px;display:grid;gap:10px}.choose-box h3{margin:0;font-size:15px;color:var(--navy)}.choose-box .btn{padding:14px 16px;font-size:16px;text-align:center;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vh {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+}.choose-box .btn.alt{background:var(--navy)}.choose-box .btn.cancel{background:#e9edf2;color:#344052}
 .th{display:flex;gap:6px;flex-wrap:wrap}.th:not(:empty){margin-top:6px}
 .ph{position:relative;display:inline-block}.ph img{height:56px;width:auto;border-radius:6px;border:1px solid #cdd4dc;display:block}
 .ph .x{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;border:0;background:var(--df);color:#fff;font-size:12px;line-height:18px;padding:0;cursor:pointer}
@@ -261,4 +271,7 @@ async function buildPdf(){
 $('#dl').onclick=async()=>{const btn=$('#dl');btn.disabled=true;btn.textContent='Preparing PDF…';
  try{await buildPdf()}catch(e){console.error(e);alert('PDF could not be created: '+e.message)}
  btn.disabled=false;btn.textContent='Download PDF'};
+
+ 
+
 </script></body></html>
